@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тестовий простір — Інтерактивне демо</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-primary: #060818;
+      --bg-card: rgba(15, 23, 42, 0.58);
+      --border-card: rgba(148, 163, 184, 0.16);
+      --accent-1: #6366f1;
+      --accent-2: #a855f7;
+      --accent-3: #38bdf8;
+      --particle-rgb: 129, 140, 248;
+      --glow-color: rgba(99, 102, 241, 0.35);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.6s ease;
+    }
+
+    /* Скляні картки (Glassmorphism) */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-card);
+      box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.55);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Анімований градієнтний текст */
+    .animated-gradient-text {
+      background: linear-gradient(120deg, var(--accent-3), var(--accent-1), var(--accent-2), var(--accent-3));
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientFlow 7s ease infinite;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Плаваюча анімація */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    /* Трясіння магічної кулі */
+    @keyframes magicShake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-12deg) scale(1.06); }
+      40% { transform: rotate(10deg) scale(1.08); }
+      60% { transform: rotate(-8deg) scale(1.05); }
+      80% { transform: rotate(6deg) scale(1.03); }
+    }
+    .shake-ball {
+      animation: magicShake 0.55s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* Поява секцій */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal-item {
+      animation: fadeUp 0.7s ease forwards;
+    }
+
+    /* Візуальні фільтри для відеоплеєра */
+    .filter-original { filter: none; }
+    .filter-neon { filter: contrast(1.3) saturate(1.85) hue-rotate(25deg) brightness(1.08); }
+    .filter-vhs { filter: contrast(1.15) saturate(1.4) sepia(0.28) hue-rotate(-15deg); }
+    .filter-bw { filter: grayscale(1) contrast(1.35) brightness(1.05); }
+
+    /* Ефект сканлайнів для VHS */
+    .vhs-overlay {
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.18),
+        rgba(0, 0, 0, 0.18) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+    }
+
+    /* Летючі емодзі реакцій */
+    @keyframes floatEmojiUp {
+      0% {
+        transform: translateY(0) scale(0.7) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-85vh) scale(1.5) rotate(22deg);
+        opacity: 0;
+      }
+    }
+    .floating-reaction {
+      position: fixed;
+      bottom: 24px;
+      font-size: 2rem;
+      pointer-events: none;
+      z-index: 60;
+      animation: floatEmojiUp 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Стилізація повзунка відео */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      margin-top: -5px;
+      box-shadow: 0 0 12px var(--accent-1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- Інтерактивний фон (Canvas) -->
+  <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Контейнер для летючих реакцій та конфеті -->
+  <div id="fxLayer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <!-- Навігаційна панель -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-slate-950/60 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-extrabold text-lg text-white shadow-lg"
+             style="background: linear-gradient(135deg, var(--accent-1), var(--accent-2));">
+          ⚡
+        </div>
+        <div>
+          <span class="font-bold text-base sm:text-lg tracking-tight block leading-none">Тестовий простір</span>
+          <span class="text-[11px] text-slate-400">Інтерактивна веб-студія</span>
+        </div>
+      </div>
+
+      <!-- Перемикач тем оформлення -->
+      <div class="flex items-center gap-1.5 bg-white/5 p-1 rounded-2xl border border-white/10 overflow-x-auto max-w-full">
+        <button data-theme="cosmos" class="theme-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/15 text-white transition-all cursor-pointer shrink-0">
+          🌌 Космос
+        </button>
+        <button data-theme="cyberpunk" class="theme-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white transition-all cursor-pointer shrink-0">
+          🌃 Кіберпанк
+        </button>
+        <button data-theme="aurora" class="theme-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white transition-all cursor-pointer shrink-0">
+          🌿 Аврора
+        </button>
+        <button data-theme="sunset" class="theme-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white transition-all cursor-pointer shrink-0">
+          🌅 Захід сонця
+        </button>
+      </div>
+
+      <!-- Кнопка поділитися -->
+      <button id="shareSiteBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
+              style="background: linear-gradient(135deg, var(--accent-1), var(--accent-2));">
+        <span>🔗 Поділитися сайтом</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Основний контент -->
+  <main class="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 flex flex-col gap-10">
+
+    <!-- Hero-секція -->
+    <section class="text-center max-w-3xl mx-auto space-y-5 reveal-item">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/10 border border-white/15 text-slate-200 animate-float">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span>Готово до публікації • Клікніть будь-де на фоні для вибуху частинок</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+        Живий сайт з <span class="animated-gradient-text">анімацією, відео</span> та інтерактивом
+      </h1>
+
+      <p class="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
+        Ця сторінка створена в одному файлі без зовнішніх серверів. Ви можете перемикати генеративні відеосцени, завантажити власне відео, грати в міні-гру або створювати музику прямо у браузері.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button id="warpToggleBtn" class="px-5 py-3 rounded-2xl text-sm font-semibold bg-white text-slate-950 hover:bg-slate-100 shadow-xl transition-all active:scale-95 cursor-pointer flex items-center gap-2">
+          <span>🚀 Варп-стрибок (Прискорення)</span>
+        </button>
+        <a href="#cinemaSection" class="px-5 py-3 rounded-2xl text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/15 text-white transition-all cursor-pointer">
+          🎬 Перейти до відеоплеєра
+        </a>
+      </div>
+    </section>
+
+    <!-- Секція 1: Відео-студія та Візуалізатор -->
+    <section id="cinemaSection" class="glass-card rounded-3xl p-5 sm:p-7 space-y-5 reveal-item">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🎬</span>
+            <h2 class="text-xl sm:text-2xl font-bold">Відео-студія та Візуалізатор</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Оберіть генеративну 60 FPS відеосцену або відкрийте власний відеофайл із комп’ютера чи телефону
+          </p>
+        </div>
+
+        <!-- Вкладки вибору сцени / власного відео -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-scene="cyberRoad" class="scene-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-md transition-all cursor-pointer">
+            🛣️ Кіберпанк-траса
+          </button>
+          <button data-scene="auroraWaves" class="scene-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-slate-200 transition-all cursor-pointer">
+            🌌 Північне сяйво
+          </button>
+          <button data-scene="matrixRain" class="scene-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-slate-200 transition-all cursor-pointer">
+            💻 Цифрова Матриця
+          </button>
+          <button data-scene="kaleidoscope" class="scene-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-slate-200 transition-all cursor-pointer">
+            🔮 3D Калейдоскоп
+          </button>
+
+          <label class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 transition-all cursor-pointer inline-flex items-center gap-1.5">
+            <span>📁 Відкрити своє відео (.mp4)</span>
+            <input type="file" id="localVideoInput" accept="video/*" class="hidden">
+          </label>
+        </div>
+      </div>
+
+      <!-- Екран кінотеатру -->
+      <div id="playerFrame" class="relative w-full aspect-video max-h-[520px] rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl group">
+        <!-- Полотно для генеративного відео -->
+        <canvas id="videoCanvas" class="w-full h-full block filter-original transition-all duration-300"></canvas>
+
+        <!-- Справжній HTML5 відеоплеєр (для локального файлу) -->
+        <video id="realVideoPlayer" class="hidden w-full h-full object-contain bg-black filter-original transition-all duration-300" playsinline loop></video>
+
+        <!-- Сканлайни для VHS-фільтра -->
+        <div id="vhsScanlines" class="hidden absolute inset-0 vhs-overlay"></div>
+
+        <!-- Верхній бейдж у плеєрі -->
+        <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+          <div class="px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white flex items-center gap-2">
+            <span id="liveRecDot" class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+            <span id="activeSceneLabel">Сцена: Кіберпанк-траса • 60 FPS</span>
+          </div>
+
+          <!-- Живий аудіо-візуалізатор усередині плеєра -->
+          <div id="audioBars" class="hidden items-end gap-1 h-6 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15">
+            <span class="audio-bar w-1 bg-indigo-400 rounded-full h-2 transition-all duration-75"></span>
+            <span class="audio-bar w-1 bg-purple-400 rounded-full h-4 transition-all duration-75"></span>
+            <span class="audio-bar w-1 bg-sky-400 rounded-full h-3 transition-all duration-75"></span>
+            <span class="audio-bar w-1 bg-emerald-400 rounded-full h-5 transition-all duration-75"></span>
+            <span class="audio-bar w-1 bg-pink-400 rounded-full h-2 transition-all duration-75"></span>
+          </div>
+        </div>
+
+        <!-- Нижня панель керування плеєром -->
+        <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent p-3 sm:p-4 space-y-2.5">
+          <!-- Таймлайн (Scrubber) -->
+          <div class="flex items-center gap-3">
+            <span id="playerCurrentTime" class="text-[11px] font-mono text-slate-300 w-10">00:00</span>
+            <input type="range" id="playerTimeline" min="0" max="100" value="0" step="0.1" class="flex-1">
+            <span id="playerTotalTime" class="text-[11px] font-mono text-slate-300 w-10 text-right">∞</span>
+          </div>
+
+          <!-- Кнопки керування -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button id="playerPlayPauseBtn" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-950 hover:bg-slate-200 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5">
+                <span>⏸ Пауза</span>
+              </button>
+
+              <!-- Швидкість відтворення -->
+              <div class="flex items-center bg-white/10 rounded-xl p-0.5 border border-white/10">
+                <button data-speed="0.5" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer">0.5x</button>
+                <button data-speed="1" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-white/20 text-white cursor-pointer">1x</button>
+                <button data-speed="2" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer">2x</button>
+              </div>
+
+              <!-- Кнопка ембієнт-звуку -->
+              <button id="ambientSoundBtn" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-white transition-all cursor-pointer flex items-center gap-1.5">
+                <span>🔇 Ембієнт-звук</span>
+              </button>
+            </div>
+
+            <!-- Візуальні фільтри + Повний екран -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-filter="filter-original" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white cursor-pointer">Оригінал</button>
+              <button data-filter="filter-neon" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/10 text-slate-300 hover:text-white cursor-pointer">Неон</button>
+              <button data-filter="filter-vhs" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/10 text-slate-300 hover:text-white cursor-pointer">Ретро VHS</button>
+              <button data-filter="filter-bw" class="filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/10 text-slate-300 hover:text-white cursor-pointer">Ч/Б Кіно</button>
+
+              <button id="fullscreenBtn" title="На весь екран" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-white cursor-pointer ml-1">
+                ⛶
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Секція 2: Цікаві інтерактивні функції (3 колонки) -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 reveal-item">
+
+      <!-- Віджет 1: Міні-гра «Злови Іскру» -->
+      <div class="glass-card rounded-3xl p-6 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🎯</span>
+            <h3 class="text-lg font-bold">Міні-гра «Злови Іскру»</h3>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+            Рекорд: <span id="bestScoreDisplay">0</span>
+          </span>
+        </div>
+
+        <p class="text-xs text-slate-300">
+          Натискайте на світні сфери за 15 секунд! Швидкі кліки поспіль збільшують множник комбо.
+        </p>
+
+        <!-- Ігрова арена -->
+        <div id="gameArena" class="relative w-full h-56 rounded-2xl bg-slate-950/80 border border-white/10 overflow-hidden select-none flex items-center justify-center">
+          <div id="gameOverlay" class="text-center space-y-3 p-4 z-10">
+            <p id="gameStatusMsg" class="text-sm font-semibold text-slate-200">Перевірте свою реакцію!</p>
+            <button id="startGameBtn" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white shadow-lg transition-transform active:scale-95 cursor-pointer"
+                    style="background: linear-gradient(135deg, var(--accent-1), var(--accent-2));">
+              ▶ Почати гру (15 сек)
+            </button>
+          </div>
+
+          <!-- Рухома ціль -->
+          <button id="sparkTarget" type="button" class="hidden absolute w-12 h-12 rounded-full items-center justify-center text-lg font-bold text-white shadow-lg transition-transform active:scale-75 cursor-pointer"
+                  style="background: radial-gradient(circle at 30% 30%, #fde047, #f97316, #ec4899); box-shadow: 0 0 24px rgba(249, 115, 22, 0.85);">
+            ⚡
+          </button>
+        </div>
+
+        <!-- Статистика поточної гри -->
+        <div class="grid grid-cols-3 gap-2 text-center bg-white/5 rounded-2xl p-2.5 border border-white/10 text-xs">
+          <div>
+            <span class="text-slate-400 block">Рахунок</span>
+            <span id="currentScoreDisplay" class="font-bold text-base text-white">0</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Комбо</span>
+            <span id="comboDisplay" class="font-bold text-base text-amber-400">x1</span>
+          </div>
+          <div>
+            <span class="text-slate-400 block">Час</span>
+            <span id="gameTimerDisplay" class="font-bold text-base text-sky-400">15.0с</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Віджет 2: Магічна куля ідей -->
+      <div class="glass-card rounded-3xl p-6 flex flex-col justify-between items-center text-center gap-4">
+        <div class="w-full flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🔮</span>
+            <h3 class="text-lg font-bold">Магічна куля ідей</h3>
+          </div>
+          <span class="text-[11px] text-slate-400">Натисніть на кулю</span>
+        </div>
+
+        <!-- Інтерактивна сфера -->
+        <button id="magicBallBtn" type="button" class="relative w-44 h-44 rounded-full flex items-center justify-center p-6 cursor-pointer group focus:outline-none my-1"
+                style="background: radial-gradient(circle at 32% 28%, rgba(168, 85, 247, 0.85), rgba(30, 27, 75, 0.95) 68%, #020617 100%); box-shadow: 0 0 45px var(--glow-color), inset 0 0 25px rgba(255,255,255,0.2);">
+          <div class="w-28 h-28 rounded-full bg-slate-950/90 border border-indigo-400/30 flex items-center justify-center p-3 shadow-inner transition-transform group-hover:scale-105">
+            <p id="magicBallText" class="text-xs font-semibold text-indigo-200 leading-snug">
+              Торкнись мене, щоб отримати ідею або передбачення ✨
+            </p>
+          </div>
+        </button>
+
+        <button id="askMagicBallBtn" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/15 text-white transition-all cursor-pointer">
+          🎲 Згенерувати нову ідею
+        </button>
+      </div>
+
+      <!-- Віджет 3: Неоновий Синтезатор (Web Audio API) -->
+      <div class="glass-card rounded-3xl p-6 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🎹</span>
+            <h3 class="text-lg font-bold">Неоновий Синтезатор</h3>
+          </div>
+          <span class="text-[11px] px-2.5 py-1 rounded-full bg-white/10 text-slate-300">Живий звук</span>
+        </div>
+
+        <p class="text-xs text-slate-300">
+          Натискайте на педи (або клавіші 1–6 на клавіатурі), щоб зіграти космічну мелодію без жодних завантажень.
+        </p>
+
+        <!-- 6 музичних педів -->
+        <div class="grid grid-cols-3 gap-2.5 flex-1">
+          <button data-freq="261.63" data-key="1" class="synth-pad rounded-2xl p-3 flex flex-col items-center justify-center gap-1 bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/40 transition-all active:scale-95 cursor-pointer">
+            <span class="text-base font-extrabold text-indigo-300">До</span>
+            <span class="text-[10px] text-slate-400">Клавіша 1</span>
+          </button>
+          <button data-freq="329.63" data-key="2" class="synth-pad rounded-2xl p-3 flex flex-col items-center justify-center gap-1 bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/40 transition-all active:scale-95 cursor-pointer">
+            <span class="text-base font-extrabold text-purple-300">Мі</span>
+            <span class="text-[10px] text-slate-400">Клавіша 2</span>
+          </button>
+          <button data-freq="392.00" data-key="3" class="synth-pad rounded-2xl p-3 flex flex-col items-center justify-center gap-1 bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/40 transition-all active:scale-95 cursor-pointer">
+            <span class="text-base font-extrabold text-pink-300">Соль</span>
+            <span class="text-[10px] text-slate-400">Клавіша 3</span>
+          </button>
+          <button data-freq="493.88" data-key="4" class="synth-pad rounded-2xl p-3 flex flex-col items-center justify-center gap-1 bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 transition-all active:scale-95 cursor-pointer">
+            <span class="text-base font-extrabold text-sky-300">Сі</span>
+            <span class="text-[10px] text-slate-400">Клавіша 4</span>
+          </button>
+          <button data-freq="587.33" data-key="5" class="synth-pad rounded-2xl p-3 flex flex-col items-center justify-center gap-1 bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 transition-all active:scale-95 cursor-pointer">
+            <span class="text-base font-extrabold text-emerald-300">Ре²</span>
+            <span class="text-[10px] text-slate-400">Клавіша 5</span>
+          </button>
+          <button data-freq="659.25" data-key="6" class="synth-pad rounded-2xl p-3 flex flex-col items-center justify-center gap-1 bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 transition-all active:scale-95 cursor-pointer">
+            <span class="text-base font-extrabold text-amber-300">Мі²</span>
+            <span class="text-[10px] text-slate-400">Клавіша 6</span>
+          </button>
+        </div>
+
+        <button id="playDemoMelodyBtn" class="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 border border-white/15 text-white transition-all cursor-pointer">
+          🎵 Зіграти автоматичний арпеджіо-пасаж
+        </button>
+      </div>
+    </section>
+
+    <!-- Секція 3: Жива панель реакцій відвідувачів -->
+    <section class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 reveal-item">
+      <div class="text-center sm:text-left">
+        <h3 class="text-base sm:text-lg font-bold">Оцініть тестовий сайт одним кліком</h3>
+        <p class="text-xs text-slate-400">Натискайте на реакції, щоб запустити салют емодзі по екрану</p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <button data-emoji="🔥" class="reaction-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-bold transition-transform active:scale-90 cursor-pointer">
+          <span>🔥</span>
+          <span class="reaction-count">12</span>
+        </button>
+        <button data-emoji="🚀" class="reaction-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-bold transition-transform active:scale-90 cursor-pointer">
+          <span>🚀</span>
+          <span class="reaction-count">8</span>
+        </button>
+        <button data-emoji="💜" class="reaction-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-bold transition-transform active:scale-90 cursor-pointer">
+          <span>💜</span>
+          <span class="reaction-count">19</span>
+        </button>
+        <button data-emoji="🤯" class="reaction-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-sm font-bold transition-transform active:scale-90 cursor-pointer">
+          <span>🤯</span>
+          <span class="reaction-count">5</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Футер -->
+  <footer class="relative z-10 border-t border-white/10 bg-slate-950/60 backdrop-blur-md py-5 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <p>Тестовий інтерактивний сайт • Працює на будь-якому хостингу</p>
+      <button id="footerShareBtn" class="text-indigo-400 hover:text-indigo-300 font-semibold cursor-pointer">
+        📋 Скопіювати посилання на цю сторінку
+      </button>
+    </div>
+  </footer>
+
+  <!-- Спливаюче сповіщення (Toast) -->
+  <div id="toastMsg" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 transition-all duration-300 pointer-events-none px-4 py-3 rounded-2xl bg-slate-900/95 border border-white/20 text-white text-xs sm:text-sm font-medium shadow-2xl">
+    Посилання скопійовано!
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. УТИЛІТИ ТА СПОВІЩЕННЯ (БЕЗ ALERT)
+    // =========================================================================
+    let toastTimeout;
+    function showToast(text) {
+      const toast = document.getElementById('toastMsg');
+      toast.textContent = text;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    function copyCurrentUrl() {
+      const url = window.location.href;
+      const tempInput = document.createElement('input');
+      tempInput.value = url;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      tempInput.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('🔗 Посилання на сайт скопійовано в буфер обміну!');
+      } catch (err) {
+        showToast('Не вдалося скопіювати посилання');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    document.getElementById('shareSiteBtn').addEventListener('click', copyCurrentUrl);
+    document.getElementById('footerShareBtn').addEventListener('click', copyCurrentUrl);
+
+    // =========================================================================
+    // 2. ПЕРЕМИКАЧ 4 ВІЗУАЛЬНИХ ТЕМ
+    // =========================================================================
+    const themes = {
+      cosmos: {
+        bg: '#060818',
+        a1: '#6366f1',
+        a2: '#a855f7',
+        a3: '#38bdf8',
+        rgb: '129, 140, 248',
+        glow: 'rgba(99, 102, 241, 0.4)'
+      },
+      cyberpunk: {
+        bg: '#0d0415',
+        a1: '#ec4899',
+        a2: '#06b6d4',
+        a3: '#facc15',
+        rgb: '236, 72, 153',
+        glow: 'rgba(236, 72, 153, 0.42)'
+      },
+      aurora: {
+        bg: '#031512',
+        a1: '#10b981',
+        a2: '#06b6d4',
+        a3: '#a3e635',
+        rgb: '52, 211, 153',
+        glow: 'rgba(16, 185, 129, 0.38)'
+      },
+      sunset: {
+        bg: '#160908',
+        a1: '#f97316',
+        a2: '#e11d48',
+        a3: '#fbbf24',
+        rgb: '251, 146, 60',
+        glow: 'rgba(249, 115, 22, 0.4)'
+      }
+    };
+
+    let currentParticleRgb = themes.cosmos.rgb;
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-theme');
+        const t = themes[key];
+        if (!t) return;
+
+        document.documentElement.style.setProperty('--bg-primary', t.bg);
+        document.documentElement.style.setProperty('--accent-1', t.a1);
+        document.documentElement.style.setProperty('--accent-2', t.a2);
+        document.documentElement.style.setProperty('--accent-3', t.a3);
+        document.documentElement.style.setProperty('--glow-color', t.glow);
+        currentParticleRgb = t.rgb;
+
+        document.querySelectorAll('.theme-btn').forEach(b => {
+          b.className = 'theme-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white transition-all cursor-pointer shrink-0';
+        });
+        btn.className = 'theme-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/15 text-white transition-all cursor-pointer shrink-0';
+      });
+    });
+
+    // =========================================================================
+    // 3. ФОНОВА АНІМАЦІЯ СУЗІР'ЇВ ТА ВАРП-СТРИБКА (CANVAS)
+    // =========================================================================
+    const bgCanvas = document.getElementById('bgCanvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgWidth = 0;
+    let bgHeight = 0;
+    let particles = [];
+    let shockwaves = [];
+    let warpActive = false;
+    const pointer = { x: -1000, y: -1000 };
+
+    function resizeBgCanvas() {
+      bgWidth = bgCanvas.width = window.innerWidth;
+      bgHeight = bgCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeBgCanvas);
+    resizeBgCanvas();
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * bgWidth;
+        this.y = Math.random() * bgHeight;
+        this.vx = (Math.random() - 0.5) * 0.8;
+        this.vy = (Math.random() - 0.5) * 0.8;
+        this.size = Math.random() * 2.2 + 1;
+      }
+      update() {
+        if (warpActive) {
+          const cx = bgWidth / 2;
+          const cy = bgHeight / 2;
+          const dx = this.x - cx;
+          const dy = this.y - cy;
+          this.x += dx * 0.065;
+          this.y += dy * 0.065;
+          if (this.x < 0 || this.x > bgWidth || this.y < 0 || this.y > bgHeight) {
+            this.x = cx + (Math.random() - 0.5) * 80;
+            this.y = cy + (Math.random() - 0.5) * 80;
+          }
+        } else {
+          this.x += this.vx;
+          this.y += this.vy;
+
+          if (this.x < 0 || this.x > bgWidth) this.vx *= -1;
+          if (this.y < 0 || this.y > bgHeight) this.vy *= -1;
+
+          // Відштовхування від курсора
+          const dx = this.x - pointer.x;
+          const dy = this.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 130 && dist > 0) {
+            const force = (130 - dist) / 130;
+            this.x += (dx / dist) * force * 3;
+            this.y += (dy / dist) * force * 3;
+          }
+        }
+      }
+      draw() {
+        bgCtx.beginPath();
+        if (warpActive) {
+          const cx = bgWidth / 2;
+          const cy = bgHeight / 2;
+          bgCtx.moveTo(this.x, this.y);
+          bgCtx.lineTo(this.x - (this.x - cx) * 0.12, this.y - (this.y - cy) * 0.12);
+          bgCtx.strokeStyle = `rgba(${currentParticleRgb}, 0.75)`;
+          bgCtx.lineWidth = this.size;
+          bgCtx.stroke();
+        } else {
+          bgCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          bgCtx.fillStyle = `rgba(${currentParticleRgb}, 0.85)`;
+          bgCtx.fill();
+        }
+      }
+    }
+
+    function initParticles() {
+      const count = Math.min(85, Math.floor((bgWidth * bgHeight) / 15000));
+      particles = Array.from({ length: count }, () => new Particle());
+    }
+    initParticles();
+
+    window.addEventListener('mousemove', (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (e.touches[0]) {
+        pointer.x = e.touches[0].clientX;
+        pointer.y = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    // Вибух ударної хвилі при кліку по сторінці
+    window.addEventListener('click', (e) => {
+      shockwaves.push({
+        x: e.clientX,
+        y: e.clientY,
+        radius: 6,
+        alpha: 0.8
+      });
+    });
+
+    document.getElementById('warpToggleBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      warpActive = !warpActive;
+      const btn = document.getElementById('warpToggleBtn');
+      if (warpActive) {
+        btn.innerHTML = '<span>🛑 Зупинити варп-стрибок</span>';
+        showToast('🚀 Активовано гіперпросторовий стрибок!');
+      } else {
+        btn.innerHTML = '<span>🚀 Варп-стрибок (Прискорення)</span>';
+      }
+    });
+
+    function animateBackground() {
+      bgCtx.clearRect(0, 0, bgWidth, bgHeight);
+
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+
+        if (!warpActive) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 125) {
+              bgCtx.beginPath();
+              bgCtx.moveTo(particles[i].x, particles[i].y);
+              bgCtx.lineTo(particles[j].x, particles[j].y);
+              bgCtx.strokeStyle = `rgba(${currentParticleRgb}, ${(1 - dist / 125) * 0.25})`;
+              bgCtx.lineWidth = 1;
+              bgCtx.stroke();
+            }
+          }
+        }
+      }
+
+      // Ударні хвилі від кліків
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.radius += 6;
+        sw.alpha -= 0.025;
+        if (sw.alpha <= 0) {
+          shockwaves.splice(i, 1);
+          continue;
+        }
+        bgCtx.beginPath();
+        bgCtx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        bgCtx.strokeStyle = `rgba(${currentParticleRgb}, ${sw.alpha})`;
+        bgCtx.lineWidth = 2;
+        bgCtx.stroke();
+      }
+
+      requestAnimationFrame(animateBackground);
+    }
+
+    // =========================================================================
+    // 4. ВІДЕО-СТУДІЯ ТА ВІЗУАЛІЗАТОР (4 ГЕНЕРАТИВНІ СЦЕНИ + MP4)
+    // =========================================================================
+    const videoCanvas = document.getElementById('videoCanvas');
+    const vCtx = videoCanvas.getContext('2d');
+    const realVideo = document.getElementById('realVideoPlayer');
+    const timeline = document.getElementById('playerTimeline');
+    const currentTimeEl = document.getElementById('playerCurrentTime');
+    const totalTimeEl = document.getElementById('playerTotalTime');
+    const playPauseBtn = document.getElementById('playerPlayPauseBtn');
+
+    let isLocalVideoMode = false;
+    let activeScene = 'cyberRoad';
+    let isPlaying = true;
+    let playbackSpeed = 1;
+    let simTime = 0; // секунди генеративного відео
+    const SIM_DURATION = 60; // 60-секундний цикл
+
+    function resizeVideoCanvas() {
+      const rect = videoCanvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        videoCanvas.width = rect.width;
+        videoCanvas.height = rect.height;
+      }
+    }
+    window.addEventListener('resize', resizeVideoCanvas);
+    resizeVideoCanvas();
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '00:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // Матричні краплі
+    let matrixDrops = [];
+    function initMatrix(w) {
+      const cols = Math.floor(w / 16) + 1;
+      matrixDrops = Array.from({ length: cols }, () => Math.random() * 40);
+    }
+
+    // Сцена 1: Кіберпанк-траса (Synthwave Grid + Сонце)
+    function renderCyberRoad(w, h, t) {
+      const skyGrad = vCtx.createLinearGradient(0, 0, 0, h * 0.55);
+      skyGrad.addColorStop(0, '#090218');
+      skyGrad.addColorStop(0.6, '#2e1065');
+      skyGrad.addColorStop(1, '#be185d');
+      vCtx.fillStyle = skyGrad;
+      vCtx.fillRect(0, 0, w, h);
+
+      // Сонце
+      const horizonY = h * 0.54;
+      const sunRadius = Math.min(w, h) * 0.22;
+      const sunGrad = vCtx.createLinearGradient(0, horizonY - sunRadius, 0, horizonY + 10);
+      sunGrad.addColorStop(0, '#fde047');
+      sunGrad.addColorStop(0.5, '#fb7185');
+      sunGrad.addColorStop(1, '#c026d3');
+      vCtx.beginPath();
+      vCtx.arc(w / 2, horizonY - sunRadius * 0.2, sunRadius, 0, Math.PI * 2);
+      vCtx.fillStyle = sunGrad;
+      vCtx.fill();
+
+      // Горизонтальні смуги на сонці
+      vCtx.fillStyle = '#2e1065';
+      for (let i = 0; i < 6; i++) {
+        const stripeY = horizonY - sunRadius * 0.35 + i * (sunRadius * 0.16);
+        vCtx.fillRect(w / 2 - sunRadius, stripeY, sunRadius * 2, 2 + i * 0.7);
+      }
+
+      // Земля
+      vCtx.fillStyle = '#070312';
+      vCtx.fillRect(0, horizonY, w, h - horizonY);
+
+      // Перспективна сітка
+      vCtx.strokeStyle = '#38bdf8';
+      vCtx.lineWidth = 1.5;
+      const vanishX = w / 2;
+
+      for (let i = -14; i <= 14; i++) {
+        vCtx.beginPath();
+        vCtx.moveTo(vanishX + i * 18, horizonY);
+        vCtx.lineTo(vanishX + i * 110, h);
+        vCtx.stroke();
+      }
+
+      const speedOffset = (t * 80) % 40;
+      for (let y = 0; y < h - horizonY; y += 22) {
+        const progress = (y + speedOffset * 0.5) / (h - horizonY);
+        const lineY = horizonY + Math.pow(progress, 1.7) * (h - horizonY);
+        vCtx.beginPath();
+        vCtx.moveTo(0, lineY);
+        vCtx.lineTo(w, lineY);
+        vCtx.strokeStyle = `rgba(236, 72, 153, ${0.25 + progress * 0.75})`;
+        vCtx.stroke();
+      }
+    }
+
+    // Сцена 2: Північне сяйво
+    function renderAuroraWaves(w, h, t) {
+      vCtx.fillStyle = '#020b14';
+      vCtx.fillRect(0, 0, w, h);
+
+      // Зірки
+      for (let i = 0; i < 45; i++) {
+        const sx = (i * 97) % w;
+        const sy = (i * 53) % (h * 0.65);
+        const alpha = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.5 + i));
+        vCtx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        vCtx.fillRect(sx, sy, 2, 2);
+      }
+
+      // Хвилі сяйва
+      const colors = ['rgba(16, 185, 129, 0.35)', 'rgba(56, 189, 248, 0.3)', 'rgba(168, 85, 247, 0.28)'];
+      colors.forEach((col, layer) => {
+        vCtx.beginPath();
+        vCtx.moveTo(0, h);
+        for (let x = 0; x <= w; x += 12) {
+          const y = h * (0.35 + layer * 0.08) +
+            Math.sin(x * 0.008 + t * (1.2 + layer * 0.3)) * 45 +
+            Math.cos(x * 0.015 - t * 0.9) * 25;
+          vCtx.lineTo(x, y);
+        }
+        vCtx.lineTo(w, h);
+        vCtx.closePath();
+        vCtx.fillStyle = col;
+        vCtx.fill();
+      });
+    }
+
+    // Сцена 3: Цифрова Матриця
+    function renderMatrixRain(w, h, dt) {
+      if (matrixDrops.length === 0) initMatrix(w);
+      vCtx.fillStyle = 'rgba(2, 10, 6, 0.16)';
+      vCtx.fillRect(0, 0, w, h);
+
+      vCtx.fillStyle = '#22c55e';
+      vCtx.font = 'bold 14px monospace';
+      const chars = '01АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ⚡★';
+
+      for (let i = 0; i < matrixDrops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        const x = i * 16;
+        const y = matrixDrops[i] * 16;
+        vCtx.fillStyle = Math.random() > 0.94 ? '#bbf7d0' : '#22c55e';
+        vCtx.fillText(text, x, y);
+
+        if (y > h && Math.random() > 0.975) {
+          matrixDrops[i] = 0;
+        }
+        matrixDrops[i] += dt * 18;
+      }
+    }
+
+    // Сцена 4: 3D Калейдоскоп
+    function renderKaleidoscope(w, h, t) {
+      vCtx.fillStyle = 'rgba(6, 8, 24, 0.2)';
+      vCtx.fillRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const petals = 12;
+      const maxR = Math.min(w, h) * 0.42;
+
+      vCtx.save();
+      vCtx.translate(cx, cy);
+      vCtx.rotate(t * 0.4);
+
+      for (let i = 0; i < petals; i++) {
+        vCtx.rotate((Math.PI * 2) / petals);
+        const hue = (t * 45 + i * 30) % 360;
+        vCtx.strokeStyle = `hsla(${hue}, 85%, 62%, 0.85)`;
+        vCtx.lineWidth = 2.5;
+
+        const r1 = maxR * (0.4 + 0.35 * Math.sin(t * 2 + i));
+        const r2 = maxR * (0.6 + 0.35 * Math.cos(t * 1.7));
+
+        vCtx.beginPath();
+        vCtx.moveTo(0, 0);
+        vCtx.quadraticCurveTo(r1 * 0.6, r2 * 0.5, r1, 0);
+        vCtx.quadraticCurveTo(r1 * 0.6, -r2 * 0.5, 0, 0);
+        vCtx.stroke();
+      }
+      vCtx.restore();
+    }
+
+    let lastFrameTime = performance.now();
+    function videoRenderLoop(now) {
+      const rawDt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+
+      if (!isLocalVideoMode) {
+        if (isPlaying) {
+          simTime = (simTime + rawDt * playbackSpeed) % SIM_DURATION;
+          timeline.value = (simTime / SIM_DURATION) * 100;
+          currentTimeEl.textContent = formatTime(simTime);
+        }
+
+        const w = videoCanvas.width;
+        const h = videoCanvas.height;
+        if (w > 0 && h > 0) {
+          if (activeScene === 'cyberRoad') renderCyberRoad(w, h, simTime);
+          else if (activeScene === 'auroraWaves') renderAuroraWaves(w, h, simTime);
+          else if (activeScene === 'matrixRain') renderMatrixRain(w, h, isPlaying ? rawDt * playbackSpeed : 0);
+          else if (activeScene === 'kaleidoscope') renderKaleidoscope(w, h, simTime);
+        }
+      }
+
+      // Анімація смужок аудіо, якщо увімкнено ембієнт
+      if (ambientRunning) {
+        document.querySelectorAll('.audio-bar').forEach((bar, idx) => {
+          const hVal = 6 + Math.abs(Math.sin(now * 0.008 + idx * 1.3)) * 14;
+          bar.style.height = `${hVal}px`;
+        });
+      }
+
+      requestAnimationFrame(videoRenderLoop);
+    }
+
+    // Перемикання генеративних сцен
+    const sceneNames = {
+      cyberRoad: 'Сцена: Кіберпанк-траса • 60 FPS',
+      auroraWaves: 'Сцена: Північне сяйво • 60 FPS',
+      matrixRain: 'Сцена: Цифрова Матриця • 60 FPS',
+      kaleidoscope: 'Сцена: 3D Калейдоскоп • 60 FPS'
+    };
+
+    document.querySelectorAll('.scene-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        isLocalVideoMode = false;
+        realVideo.pause();
+        realVideo.classList.add('hidden');
+        videoCanvas.classList.remove('hidden');
+        resizeVideoCanvas();
+
+        activeScene = btn.getAttribute('data-scene');
+        if (activeScene === 'matrixRain') initMatrix(videoCanvas.width);
+        document.getElementById('activeSceneLabel').textContent = sceneNames[activeScene];
+        totalTimeEl.textContent = '01:00';
+
+        document.querySelectorAll('.scene-btn').forEach(b => {
+          b.className = 'scene-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-slate-200 transition-all cursor-pointer';
+        });
+        btn.className = 'scene-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-md transition-all cursor-pointer';
+      });
+    });
+
+    // Завантаження локального відеофайлу (.mp4 / .webm)
+    document.getElementById('localVideoInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const fileUrl = URL.createObjectURL(file);
+      isLocalVideoMode = true;
+      videoCanvas.classList.add('hidden');
+      realVideo.classList.remove('hidden');
+      realVideo.src = fileUrl;
+      realVideo.playbackRate = playbackSpeed;
+      realVideo.play();
+      isPlaying = true;
+      playPauseBtn.innerHTML = '<span>⏸ Пауза</span>';
+      document.getElementById('activeSceneLabel').textContent = `Відео: ${file.name}`;
+      showToast(`🎬 Відтворюється: ${file.name}`);
+
+      document.querySelectorAll('.scene-btn').forEach(b => {
+        b.className = 'scene-btn px-3.5 py-2 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/15 text-slate-200 transition-all cursor-pointer';
+      });
+    });
+
+    realVideo.addEventListener('timeupdate', () => {
+      if (isLocalVideoMode && realVideo.duration) {
+        timeline.value = (realVideo.currentTime / realVideo.duration) * 100;
+        currentTimeEl.textContent = formatTime(realVideo.currentTime);
+        totalTimeEl.textContent = formatTime(realVideo.duration);
+      }
+    });
+
+    // Перемотування таймлайном
+    timeline.addEventListener('input', () => {
+      const pct = parseFloat(timeline.value) / 100;
+      if (isLocalVideoMode && realVideo.duration) {
+        realVideo.currentTime = pct * realVideo.duration;
+      } else {
+        simTime = pct * SIM_DURATION;
+        currentTimeEl.textContent = formatTime(simTime);
+      }
+    });
+
+    // Пауза / Відтворення
+    playPauseBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      if (isLocalVideoMode) {
+        if (isPlaying) realVideo.play();
+        else realVideo.pause();
+      }
+      playPauseBtn.innerHTML = isPlaying ? '<span>⏸ Пауза</span>' : '<span>▶ Грати</span>';
+    });
+
+    // Швидкість відтворення
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playbackSpeed = parseFloat(btn.getAttribute('data-speed'));
+        realVideo.playbackRate = playbackSpeed;
+        document.querySelectorAll('.speed-btn').forEach(b => {
+          b.className = 'speed-btn px-2 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer';
+        });
+        btn.className = 'speed-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-white/20 text-white cursor-pointer';
+      });
+    });
+
+    // Візуальні фільтри плеєра
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filterClass = btn.getAttribute('data-filter');
+        videoCanvas.className = `w-full h-full block transition-all duration-300 ${filterClass} ${isLocalVideoMode ? 'hidden' : ''}`;
+        realVideo.className = `w-full h-full object-contain bg-black transition-all duration-300 ${filterClass} ${isLocalVideoMode ? '' : 'hidden'}`;
+
+        const vhsOverlay = document.getElementById('vhsScanlines');
+        if (filterClass === 'filter-vhs') vhsOverlay.classList.remove('hidden');
+        else vhsOverlay.classList.add('hidden');
+
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/10 text-slate-300 hover:text-white cursor-pointer';
+        });
+        btn.className = 'filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white cursor-pointer';
+      });
+    });
+
+    // Повний екран
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      const frame = document.getElementById('playerFrame');
+      if (!document.fullscreenElement) {
+        if (frame.requestFullscreen) frame.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    });
+
+    // =========================================================================
+    // 5. WEB AUDIO API: ЕМБІЄНТ-ЗВУК ТА НЕОНОВИЙ СИНТЕЗАТОР
+    // =========================================================================
+    let audioCtx = null;
+    let ambientRunning = false;
+    let ambientOscs = [];
+    let ambientGain = null;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Ембієнт для відеоплеєра
+    document.getElementById('ambientSoundBtn').addEventListener('click', () => {
+      ensureAudioCtx();
+      const btn = document.getElementById('ambientSoundBtn');
+      const bars = document.getElementById('audioBars');
+
+      if (!ambientRunning) {
+        ambientGain = audioCtx.createGain();
+        ambientGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        ambientGain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 1.2);
+        ambientGain.connect(audioCtx.destination);
+
+        // Теплий космічний акорд (C3, G3, B3, D4)
+        [130.81, 196.00, 246.94, 293.66].forEach(freq => {
+          const osc = audioCtx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          osc.connect(ambientGain);
+          osc.start();
+          ambientOscs.push(osc);
+        });
+
+        ambientRunning = true;
+        btn.innerHTML = '<span>🔊 Ембієнт увімкнено</span>';
+        btn.classList.add('bg-indigo-600');
+        bars.classList.remove('hidden');
+        bars.classList.add('flex');
+      } else {
+        ambientOscs.forEach(osc => {
+          try { osc.stop(); } catch (e) {}
+        });
+        ambientOscs = [];
+        ambientRunning = false;
+        btn.innerHTML = '<span>🔇 Ембієнт-звук</span>';
+        btn.classList.remove('bg-indigo-600');
+        bars.classList.add('hidden');
+        bars.classList.remove('flex');
+      }
+    });
+
+    // Програвання ноти синтезатора
+    function playSynthTone(freq, padElement) {
+      ensureAudioCtx();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.8);
+
+      if (padElement) {
+        padElement.classList.add('ring-2', 'ring-white', 'scale-95');
+        setTimeout(() => {
+          padElement.classList.remove('ring-2', 'ring-white', 'scale-95');
+        }, 160);
+      }
+    }
+
+    document.querySelectorAll('.synth-pad').forEach(pad => {
+      pad.addEventListener('click', () => {
+        const freq = parseFloat(pad.getAttribute('data-freq'));
+        playSynthTone(freq, pad);
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      const pad = document.querySelector(`.synth-pad[data-key="${e.key}"]`);
+      if (pad) {
+        const freq = parseFloat(pad.getAttribute('data-freq'));
+        playSynthTone(freq, pad);
+      }
+    });
+
+    document.getElementById('playDemoMelodyBtn').addEventListener('click', () => {
+      const pads = Array.from(document.querySelectorAll('.synth-pad'));
+      const sequence = [0, 1, 2, 3, 4, 5, 4, 2, 0];
+      sequence.forEach((idx, step) => {
+        setTimeout(() => {
+          const pad = pads[idx];
+          if (pad) {
+            playSynthTone(parseFloat(pad.getAttribute('data-freq')), pad);
+          }
+        }, step * 170);
+      });
+    });
+
+    // =========================================================================
+    // 6. МІНІ-ГРА «ЗЛОВИ ІСКРУ» + КОНФЕТІ
+    // =========================================================================
+    const gameArena = document.getElementById('gameArena');
+    const gameOverlay = document.getElementById('gameOverlay');
+    const sparkTarget = document.getElementById('sparkTarget');
+    const scoreEl = document.getElementById('currentScoreDisplay');
+    const comboEl = document.getElementById('comboDisplay');
+    const timerEl = document.getElementById('gameTimerDisplay');
+    const bestScoreEl = document.getElementById('bestScoreDisplay');
+
+    let bestScore = parseInt(localStorage.getItem('test_space_best_score') || '0', 10);
+    bestScoreEl.textContent = bestScore;
+
+    let gameScore = 0;
+    let gameCombo = 1;
+    let lastHitTime = 0;
+    let gameTimeLeft = 15.0;
+    let gameLoopId = null;
+    let isGameRunning = false;
+
+    function moveSparkTarget() {
+      const maxX = Math.max(20, gameArena.clientWidth - 60);
+      const maxY = Math.max(20, gameArena.clientHeight - 60);
+      const rx = Math.floor(Math.random() * maxX) + 6;
+      const ry = Math.floor(Math.random() * maxY) + 6;
+      sparkTarget.style.left = `${rx}px`;
+      sparkTarget.style.top = `${ry}px`;
+    }
+
+    function launchConfetti() {
+      const emojis = ['🎉', '✨', '⚡', '🔥', '🌟'];
+      for (let i = 0; i < 24; i++) {
+        setTimeout(() => {
+          spawnFloatingEmoji(emojis[i % emojis.length]);
+        }, i * 55);
+      }
+    }
+
+    document.getElementById('startGameBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      gameScore = 0;
+      gameCombo = 1;
+      gameTimeLeft = 15.0;
+      isGameRunning = true;
+
+      scoreEl.textContent = '0';
+      comboEl.textContent = 'x1';
+      timerEl.textContent = '15.0с';
+
+      gameOverlay.classList.add('hidden');
+      sparkTarget.classList.remove('hidden');
+      sparkTarget.classList.add('flex');
+      moveSparkTarget();
+
+      clearInterval(gameLoopId);
+      gameLoopId = setInterval(() => {
+        gameTimeLeft -= 0.1;
+        if (gameTimeLeft <= 0) {
+          gameTimeLeft = 0;
+          isGameRunning = false;
+          clearInterval(gameLoopId);
+          sparkTarget.classList.add('hidden');
+          sparkTarget.classList.remove('flex');
+          gameOverlay.classList.remove('hidden');
+
+          if (gameScore > bestScore) {
+            bestScore = gameScore;
+            localStorage.setItem('test_space_best_score', String(bestScore));
+            bestScoreEl.textContent = bestScore;
+            document.getElementById('gameStatusMsg').textContent = `🏆 Новий рекорд: ${gameScore} очок!`;
+            launchConfetti();
+          } else {
+            document.getElementById('gameStatusMsg').textContent = `Час вийшов! Ваш результат: ${gameScore} очок`;
+          }
+          document.getElementById('startGameBtn').textContent = '🔄 Зіграти ще раз';
+        }
+        timerEl.textContent = `${gameTimeLeft.toFixed(1)}с`;
+      }, 100);
+    });
+
+    sparkTarget.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!isGameRunning) return;
+
+      const now = Date.now();
+      if (now - lastHitTime < 900) {
+        gameCombo = Math.min(8, gameCombo + 1);
+      } else {
+        gameCombo = 1;
+      }
+      lastHitTime = now;
+
+      gameScore += 10 * gameCombo;
+      scoreEl.textContent = gameScore;
+      comboEl.textContent = `x${gameCombo}`;
+
+      playSynthTone(440 + gameCombo * 65);
+      moveSparkTarget();
+    });
+
+    // =========================================================================
+    // 7. МАГІЧНА КУЛЯ ІДЕЙ
+    // =========================================================================
+    const magicIdeas = [
+      'Створити Telegram-бота для корисних нотаток 🤖',
+      'Зняти коротке відео з неоновим фільтром 🎬',
+      'Сьогодні ідеальний день для запуску нового проєкту 🚀',
+      'Спробуй зіграти власну мелодію на синтезаторі праворуч 🎹',
+      'Додай цей сайт у закладки та поділися з друзями 🔗',
+      'Ідея: зробити онлайн-візитівку з анімованим фоном ✨',
+      'Успіх приходить до тих, хто тестує сміливі ідеї 💡',
+      'Увімкни «Варп-стрибок» угорі сторінки для ефекту швидкості ⚡'
+    ];
+
+    function triggerMagicBall() {
+      const ball = document.getElementById('magicBallBtn');
+      const textEl = document.getElementById('magicBallText');
+
+      ball.classList.remove('shake-ball');
+      void ball.offsetWidth; // перезапуск CSS-анімації
+      ball.classList.add('shake-ball');
+
+      playSynthTone(523.25);
+      setTimeout(() => {
+        const randomIdea = magicIdeas[Math.floor(Math.random() * magicIdeas.length)];
+        textEl.textContent = randomIdea;
+      }, 260);
+    }
+
+    document.getElementById('magicBallBtn').addEventListener('click', triggerMagicBall);
+    document.getElementById('askMagicBallBtn').addEventListener('click', triggerMagicBall);
+
+    // =========================================================================
+    // 8. ЖИВІ РЕАКЦІЇ ВІДВІДУВАЧІВ (САЛЮТ ЕМОДЗІ)
+    // =========================================================================
+    function spawnFloatingEmoji(emoji) {
+      const el = document.createElement('div');
+      el.className = 'floating-reaction';
+      el.textContent = emoji;
+      el.style.left = `${10 + Math.random() * 80}vw`;
+      document.getElementById('fxLayer').appendChild(el);
+      setTimeout(() => el.remove(), 2700);
+    }
+
+    document.querySelectorAll('.reaction-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const emoji = btn.getAttribute('data-emoji');
+        const countSpan = btn.querySelector('.reaction-count');
+        countSpan.textContent = parseInt(countSpan.textContent, 10) + 1;
+
+        for (let i = 0; i < 4; i++) {
+          setTimeout(() => spawnFloatingEmoji(emoji), i * 90);
+        }
+      });
+    });
+
+    // Запуск усіх циклів після завантаження вікна
+    window.addEventListener('load', () => {
+      resizeBgCanvas();
+      resizeVideoCanvas();
+      animateBackground();
+      requestAnimationFrame(videoRenderLoop);
+    });
+  </script>
+</body>
+</html>
